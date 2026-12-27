@@ -1,0 +1,12 @@
+node_modules
+out
+dist
+.DS_Store
+*.log
+Z3C63002-gallery.webp
+coffee-errand.gif
+/assets/
+*.mov
+/dist/
+mission-control.config.json
+*.tsbuildinfo

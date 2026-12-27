@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""
+mc-director — CLI for coordinator agents running inside Mission Control.
+Lets a coordinator spawn isolated git-worktree worker tabs, poll/wait for their
+completion, and merge or clean up their branches.
+"""
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+def get_port() -> str:
+    port = os.environ.get("MISSION_CONTROL_PORT", "").strip()
+    if not port:
+        print(
+            "Error: MISSION_CONTROL_PORT is not set (run inside Mission Control terminal).",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return port
+
+
+def request_json(method: str, path: str, payload: dict | None = None) -> dict:
+    port = get_port()
+    url = f"http://127.0.0.1:{port}{path}"
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    headers = {"Content-Type": "application/json"} if data is not None else {}
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="ignore")
+        try:
+            err_obj = json.loads(raw)
+        except Exception:
+            err_obj = {"ok": False, "error": raw or str(e)}
+        print(json.dumps(err_obj, ensure_ascii=False, indent=2))
+        sys.exit(1)
+
+
+def cmd_spawn(args: argparse.Namespace) -> None:
+    payload = {
+        "parentSessionId": os.environ.get("MISSION_CONTROL_SESSION_ID", "coordinator"),
+        "title": args.title,
+        "prompt": args.prompt,
+        "cwd": args.cwd or os.getcwd(),
+        "profile": args.profile,
+        "useWorktree": not args.no_worktree,
+    }
+    res = request_json("POST", "/api/director/spawn", payload)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_status(args: argparse.Namespace) -> None:
+    parent_id = os.environ.get("MISSION_CONTROL_SESSION_ID", "")
+    qs = {}
+    if args.worker_id:
+        qs["workerId"] = args.worker_id
+    elif parent_id and not args.all:
+        qs["parentSessionId"] = parent_id
+    query = ("?" + urllib.parse.urlencode(qs)) if qs else ""
+
+    while True:
+        res = request_json("GET", f"/api/director/status{query}")
+        workers = res.get("workers", [])
+        if not args.wait:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return
+
+        if not workers:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return
+
+        all_finished = all(
+            w.get("exited") or w.get("status") in ("done", "idle", "error")
+            for w in workers
+        )
+        if all_finished:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return
+        time.sleep(2.5)
+
+
+def cmd_merge(args: argparse.Namespace) -> None:
+    res = request_json(
+        "POST",
+        "/api/director/merge",
+        {"workerId": args.worker_id, "cleanupAfter": not args.keep},
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def cmd_cleanup(args: argparse.Namespace) -> None:
+    res = request_json("POST", "/api/director/cleanup", {"workerId": args.worker_id})
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        prog="mc-director",
+        description="Orchestrate parallel AI worker tabs inside Mission Control.",
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_spawn = sub.add_parser("spawn", help="Spawn a new worker tab in an isolated git worktree")
+    p_spawn.add_argument("--title", required=True, help="Short tab title for the worker")
+    p_spawn.add_argument("--prompt", required=True, help="Task prompt sent to the worker")
+    p_spawn.add_argument("--cwd", help="Base repository path (defaults to current directory)")
+    p_spawn.add_argument(
+        "--profile",
+        default="agy",
+        choices=["agy", "agy-remote", "claude", "codex", "zsh"],
+        help="Agent CLI profile (default: agy)",
+    )
+    p_spawn.add_argument(
+        "--no-worktree",
+        action="store_true",
+        help="Run directly in cwd instead of creating an isolated git worktree",
+    )
+    p_spawn.set_defaults(func=cmd_spawn)
+
+    p_status = sub.add_parser("status", help="Check status of spawned workers")
+    p_status.add_argument("--worker-id", help="Check a specific workerId")
+    p_status.add_argument("--all", action="store_true", help="Show all workers across sessions")
+    p_status.add_argument("--wait", action="store_true", help="Block until all workers finish")
+    p_status.set_defaults(func=cmd_status)
+
+    p_merge = sub.add_parser("merge", help="Commit & merge worker branch back to main repo")
+    p_merge.add_argument("worker_id", help="Worker ID returned by spawn")
+    p_merge.add_argument("--keep", action="store_true", help="Keep worktree after merging")
+    p_merge.set_defaults(func=cmd_merge)
+
+    p_clean = sub.add_parser("cleanup", help="Remove worker worktree & close its tab")
+    p_clean.add_argument("worker_id", help="Worker ID returned by spawn")
+    p_clean.set_defaults(func=cmd_cleanup)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

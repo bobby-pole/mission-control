@@ -1,0 +1,344 @@
+@import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
+
+:root,
+[data-theme="apollo-dark"] {
+  color-scheme: dark;
+  --mc-bg: #0c0f13;
+  --mc-chrome: #141920;
+  --mc-surface: #1a2029;
+  --mc-surface-solid: #151b22;
+  --mc-border: #2c3642;
+  --mc-border-strong: #414f60;
+  --mc-bevel-light: #364252;
+  --mc-bevel-dark: #090c10;
+  --mc-title-active-bg: #1e2934;
+  --mc-title-active-fg: #4ade80;
+  --mc-tab-active-bg: #202a36;
+  --mc-title-idle-bg: #141920;
+  --mc-title-idle-fg: #8c9bab;
+  --mc-text: #e6eef5;
+  --mc-text-muted: #93a3b3;
+  --mc-accent: #4ade80;
+  --mc-accent-fg: #07120c;
+  --mc-accent-2: #38e8d0;
+  --mc-warn: #facc15;
+  --mc-ok: #4ade80;
+  --mc-danger: #ff5c77;
+  --mc-radius: 0px;
+  --mc-pixel-shadow: 4px 4px 0px rgba(0, 0, 0, 0.7);
+  --mc-font-ui: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+
+[data-theme="lunar-light"] {
+  color-scheme: light;
+  --mc-bg: #c0c0b8;
+  --mc-chrome: #d4d4cc;
+  --mc-surface: #d4d4cc;
+  --mc-surface-solid: #d4d4cc;
+  --mc-border: #808078;
+  --mc-border-strong: #1c1c18;
+  --mc-bevel-light: #ffffff;
+  --mc-bevel-dark: #6b6b64;
+  --mc-title-active-bg: #000080;
+  --mc-title-active-fg: #ffffff;
+  --mc-tab-active-bg: #ecece4;
+  --mc-title-idle-bg: #808080;
+  --mc-title-idle-fg: #e8e8e0;
+  --mc-text: #111110;
+  --mc-text-muted: #353530;
+  --mc-accent: #d9480f;
+  --mc-accent-fg: #ffffff;
+  --mc-accent-2: #000080;
+  --mc-warn: #c75a00;
+  --mc-ok: #0f6e38;
+  --mc-danger: #b81d1d;
+  --mc-radius: 0px;
+  --mc-pixel-shadow: 4px 4px 0px rgba(0, 0, 0, 0.35);
+  --mc-font-ui: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", "SF Mono", Menlo, monospace;
+}
+
+[data-theme="tokyo-night"] {
+  color-scheme: dark;
+  --mc-bg: #16161e;
+  --mc-chrome: rgba(22, 22, 30, 0.94);
+  --mc-surface: rgba(31, 35, 53, 0.94);
+  --mc-surface-solid: #1f2335;
+  --mc-border: #292e42;
+  --mc-border-strong: #3b4261;
+  --mc-bevel-light: transparent;
+  --mc-bevel-dark: transparent;
+  --mc-title-active-bg: #1f2335;
+  --mc-title-active-fg: #c0caf5;
+  --mc-tab-active-bg: #262b42;
+  --mc-title-idle-bg: #1f2335;
+  --mc-title-idle-fg: #a9b1d6;
+  --mc-text: #dce4ff;
+  --mc-text-muted: #9ba5cc;
+  --mc-accent: #7aa2f7;
+  --mc-accent-fg: #15161e;
+  --mc-accent-2: #7dcfff;
+  --mc-warn: #e0af68;
+  --mc-ok: #9ece6a;
+  --mc-danger: #f7768e;
+  --mc-radius: 8px;
+  --mc-pixel-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --mc-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--mc-bg);
+  color: var(--mc-text);
+  font-family: var(--mc-font-ui);
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Crisp Win95 / Retro 80s-90s 3D beveled window & button styles */
+.mc-pixel-card {
+  border-radius: var(--mc-radius);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-bevel-light),
+    inset -2px -2px 0 var(--mc-bevel-dark),
+    var(--mc-pixel-shadow);
+}
+
+.mc-pixel-btn {
+  border-radius: var(--mc-radius);
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--mc-bevel-light),
+    inset -1.5px -1.5px 0 var(--mc-bevel-dark);
+}
+
+.mc-pixel-btn:active {
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--mc-bevel-dark),
+    inset -1.5px -1.5px 0 var(--mc-bevel-light);
+  transform: translate(1px, 1px);
+}
+
+.mc-pixel-inset {
+  border-radius: var(--mc-radius);
+  box-shadow:
+    inset 2px 2px 0 var(--mc-bevel-dark),
+    inset -2px -2px 0 var(--mc-bevel-light);
+}
+
+.mc-pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Authentic curved CRT cathode-ray tube effect applied ONLY to terminal screens */
+.mc-crt-bezel {
+  background-color: transparent;
+  padding: 3px;
+}
+
+.mc-crt-tube {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.09),
+    inset 0 0 28px rgba(0, 0, 0, 0.72),
+    0 0 0 4px rgba(5, 7, 12, 0.88);
+}
+
+/* Curved glass bulge: corner vignette + convex upper screen highlight */
+.mc-crt-tube::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 14;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.03) 22%,
+      rgba(255, 255, 255, 0) 46%
+    ),
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0) 56%,
+      rgba(0, 0, 0, 0.24) 80%,
+      rgba(0, 0, 0, 0.68) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.48),
+    inset 12px 0 22px rgba(0, 0, 0, 0.36),
+    inset -12px 0 22px rgba(0, 0, 0, 0.36);
+}
+
+/* Fine phosphor scanlines across the terminal glass */
+.mc-crt-tube::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0.16) 4px
+  );
+}
+
+[data-term-palette="matrix"] .mc-crt-tube {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(92, 255, 138, 0.22),
+    inset 0 0 32px rgba(10, 48, 22, 0.65),
+    0 0 0 2px rgba(0, 0, 0, 0.72);
+}
+
+[data-term-palette="fallout"] .mc-crt-tube {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 182, 39, 0.24),
+    inset 0 0 32px rgba(56, 30, 6, 0.65),
+    0 0 0 2px rgba(0, 0, 0, 0.72);
+}
+
+/* Strong CRT mode: deeper curved glass bezel, pronounced convex sheen, aperture grille & phosphor glow */
+.mc-crt-bezel-strong {
+  background-color: transparent;
+  padding: 6px;
+}
+
+.mc-crt-tube-strong {
+  position: relative;
+  border-radius: 26px / 22px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.14),
+    inset 0 0 48px rgba(0, 0, 0, 0.85),
+    0 0 0 6px rgba(4, 6, 10, 0.94),
+    0 0 14px rgba(0, 0, 0, 0.65);
+}
+
+.mc-crt-tube-strong::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 14;
+  border-radius: inherit;
+  background:
+    /* Strong curved upper-glass specular reflection */
+    radial-gradient(
+      115% 68% at 50% -6%,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.06) 24%,
+      rgba(255, 255, 255, 0) 52%
+    ),
+    /* Subtle bottom curved rim reflection */
+    radial-gradient(
+      90% 30% at 50% 106%,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    /* Deep convex barrel corner vignette */
+    radial-gradient(
+      ellipse 78% 76% at 50% 50%,
+      rgba(0, 0, 0, 0) 50%,
+      rgba(0, 0, 0, 0.34) 76%,
+      rgba(0, 0, 0, 0.84) 100%
+    );
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -18px 36px rgba(0, 0, 0, 0.66),
+    inset 20px 0 34px rgba(0, 0, 0, 0.54),
+    inset -20px 0 34px rgba(0, 0, 0, 0.54);
+}
+
+.mc-crt-tube-strong::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  border-radius: inherit;
+  background:
+    /* Pronounced horizontal phosphor scanlines */
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 1.5px,
+      rgba(0, 0, 0, 0.28) 2px,
+      rgba(0, 0, 0, 0.28) 3px
+    ),
+    /* Subtle vertical RGB aperture grille */
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 0, 0, 0.03) 0px,
+      rgba(0, 255, 0, 0.03) 1px,
+      rgba(0, 120, 255, 0.03) 2px,
+      transparent 3px
+    );
+}
+
+[data-term-palette="matrix"] .mc-crt-tube-strong {
+  box-shadow:
+    inset 0 0 0 2px rgba(92, 255, 138, 0.34),
+    inset 0 0 46px rgba(10, 68, 28, 0.78),
+    0 0 0 6px rgba(4, 10, 6, 0.94),
+    0 0 18px rgba(74, 222, 128, 0.22);
+}
+
+[data-term-palette="fallout"] .mc-crt-tube-strong {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 182, 39, 0.36),
+    inset 0 0 46px rgba(72, 38, 6, 0.78),
+    0 0 0 6px rgba(12, 8, 4, 0.94),
+    0 0 18px rgba(255, 182, 39, 0.22);
+}
+
+/* Retro scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--mc-chrome);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--mc-border-strong);
+  border-radius: var(--mc-radius);
+}
+
+.xterm {
+  height: 100%;
+  padding: 6px 8px;
+}
+
+.xterm-viewport,
+.xterm-screen {
+  background-color: transparent !important;
+}
+
+/* Split-tone CRT filter: keeps Matrix/Fallout monochrome vibe while preserving subtle color/contrast distinction between user inputs, tool calls, and agent replies */
+[data-term-palette="matrix"] .xterm-screen {
+  filter: grayscale(66%) sepia(76%) hue-rotate(78deg) saturate(280%) contrast(1.08) brightness(1.06);
+}
+
+[data-term-palette="fallout"] .xterm-screen {
+  filter: grayscale(66%) sepia(78%) hue-rotate(-10deg) saturate(300%) contrast(1.08) brightness(1.06);
+}

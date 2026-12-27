@@ -1,0 +1,21 @@
+# Mission Control — Roadmap
+
+## Completed
+- [x] **Slice 1 — MVP:** Electron + Vite + React + `xterm.js` + `node-pty`, Tokyo Night + JetBrainsMono Nerd Font, 1/2-column Grid + Focus + minimalist Collapsed Strip, `Projects/` picker, profiles (`agy`, `claude`, `codex`, `zsh`, custom), smart close confirmation, last-workspace restore on WelcomeScreen.
+- [x] **Slice 2 — Agent Statuses & Notifications:** Local HTTP event server (`127.0.0.1`), PTY env injection (`MISSION_CONTROL_SESSION_ID`, `MISSION_CONTROL_PORT`), `mc-notify` CLI + `agy`/`claude` hooks, color-coded status badges, TopBar counter + `⌘⇧U`, smart macOS notifications (`Glass.aiff` + Dock badge/bounce + `MC (n)` tray + in-app toast + `osascript` fallback), close-to-background prompt, Cmd+C/V & right-click context menu.
+- [x] **Slice 3 — Session Handoff (Ollama + Obsidian):** Hybrid context capture (full `agy`/`claude` JSONL transcript via `transcriptPath` + PTY buffer fallback + Git status), local Ollama (`qwen3.5:4b`, `bielik-minitron-7B`, `bielik-11b-v3.1` with `keep_alive: "30s"` & `think: false`), Obsidian vault archive (`01-Projects/<project>/Sessions/`), full session history viewer, and bracketed-paste prompt injection.
+- [x] **Slice 4 — Ergonomics & Remote Control:** Saved workspace presets (append or replace), Command Palette (`⌘P` / `⌘⇧P`, keeping `⌘K` for terminal clear), clean `⌘1–9` switching, interactive `agy remote-control` daemon indicator (`mac-studio`), `agy-remote` profile, and live QR/link modal on terminal cards.
+- [x] **Slice 5 — Retro NASA / Space Mission Control Theme:** Two retro pixel-art UI themes (*Apollo Deep Space* dark & *NASA Lunar Light* light gray + *Tokyo Night*), Win95 3D beveled windows, independent terminal palettes (*Auto*, *Matrix Phosphor*, *Fallout Amber*, *Tokyo Night*) with live translucency & CRT toggle, separate UI/terminal retro fonts, generated chunky pixel-art Earth & Moon backgrounds + custom background gallery, resizable grid splitters + Freeform drag/resize mode, vertical/horizontal collapsed strip, 5h/weekly `agy usage` telemetry + per-card model/effort badges, and Web Audio NASA SFX.
+- [x] **Slice 6 — Pixel-Art Flight Control Room:** 16-bit pixel-art Apollo MOCR-2 canvas with Big Board orbital trajectories, olive-sage Apollo consoles with dual glowing CRTs and blinking LEDs, unique pixel-art operators animated 1:1 with live terminal states (typing when `working`, alarm beacon & `?` when `needs_input`, steaming orange coffee & yo-yo when `idle`/`done`, sparks when `error`), resizable bottom dock + 1-click Grid Slot placement (fits right into the 4th corner), and click-to-focus.
+
+## Planned
+- [x] **Slice 7 — IDE Workspace Layout & Floating Control Room:**
+  - Open main window fitted to full macOS `workArea` (`maximize` without native fullscreen, keeping menu bar visible).
+  - Default IDE-style single-pane terminal view filling the workspace, with multi-row wrapping terminal tabs at the top (showing session/task title rather than just directory name, with quick rename; Grid/Freeform kept as optional modes).
+  - Replace plain status dots with clear status icons: pause icon (`⏸`) when idle, question mark (`?`) when `needs_input`, and an animated working icon when `working`.
+  - Convert Flight Control Room (`MOCR-2`) into a draggable, resizable floating window / PiP overlay (with corner resize & optional toggle/minimize) so it stays visible without stealing workspace layout.
+- [x] **Slice 8 — Session History Sidebar & One-Click Resume / Compact:**
+  - Left collapsible sidebar listing all historical sessions across projects with clear, readable session titles/summaries (what the session was about).
+  - Clicking a historical session opens and resumes it in a new terminal tab.
+  - On finished/active terminal tabs: direct **`Wznów`** (Resume) and **`Compact + Wznów`** (generate concise handoff + start fresh session with injected summary) action buttons.
+- [x] **Slice 9 — Multi-Agent Mission Director:** Local HTTP/MCP orchestration API allowing a coordinator agent to split a task list into isolated `git worktree` worker cards inside Mission Control (`spawn_worker`, live status/pixel-art operator tracking, result collection, and clean merge/verification back to the coordinator).

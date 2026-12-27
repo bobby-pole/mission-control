@@ -1,0 +1,14 @@
+{
+  "projectsDir": "~/Documents/Projects",
+  "obsidianVaultDir": "",
+  "ollamaHost": "http://127.0.0.1:11434",
+  "aiClis": {
+    "agy": true,
+    "claude": false,
+    "codex": false
+  },
+  "summary": {
+    "preferLocalOllama": true,
+    "timeoutMs": 12000
+  }
+}

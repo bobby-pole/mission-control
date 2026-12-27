@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HOOK_MODE=0
+PRETOOL_MODE=0
+SOURCE_NAME="cli"
+STATUS=""
+MESSAGE=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --hook)
+      HOOK_MODE=1
+      shift
+      ;;
+    --hook-pretool)
+      HOOK_MODE=1
+      PRETOOL_MODE=1
+      shift
+      ;;
+    --source)
+      SOURCE_NAME="${2:-cli}"
+      shift 2
+      ;;
+    *)
+      if [[ -z "$STATUS" ]]; then
+        STATUS="$1"
+      elif [[ -z "$MESSAGE" ]]; then
+        MESSAGE="$1"
+      else
+        MESSAGE="$MESSAGE $1"
+      fi
+      shift
+      ;;
+  esac
+done
+
+finish() {
+  if [[ "$PRETOOL_MODE" -eq 1 ]]; then
+    printf '{"decision":"allow"}\n'
+  elif [[ "$HOOK_MODE" -eq 1 ]]; then
+    printf '{}\n'
+  fi
+  exit 0
+}
+
+# Read stdin in hook mode so parent agent never gets SIGPIPE, detect PreToolUse & extract transcriptPath / modelName
+TRANSCRIPT_PATH=""
+MODEL_NAME=""
+if [[ "$HOOK_MODE" -eq 1 && ! -t 0 ]]; then
+  STDIN_DATA="$(cat || true)"
+  if [[ "$STDIN_DATA" == *'"PreToolUse"'* ]]; then
+    PRETOOL_MODE=1
+  fi
+  if [[ "$STDIN_DATA" =~ \"(transcriptPath|transcript_path)\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
+    TRANSCRIPT_PATH="${BASH_REMATCH[2]}"
+  fi
+  if [[ "$STDIN_DATA" =~ \"(modelName|model)\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
+    MODEL_NAME="${BASH_REMATCH[2]}"
+  fi
+fi
+
+# Silent no-op when running outside Mission Control
+if [[ -z "${MISSION_CONTROL_SESSION_ID:-}" || -z "${MISSION_CONTROL_PORT:-}" ]]; then
+  finish
+fi
+
+STATUS="${STATUS:-done}"
+
+json_escape() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/ }"
+  s="${s//$'\r'/ }"
+  s="${s//$'\t'/ }"
+  printf '%s' "$s"
+}
+
+ESC_SESSION="$(json_escape "$MISSION_CONTROL_SESSION_ID")"
+ESC_STATUS="$(json_escape "$STATUS")"
+ESC_SOURCE="$(json_escape "$SOURCE_NAME")"
+ESC_MSG="$(json_escape "$MESSAGE")"
+ESC_TRANSCRIPT="$(json_escape "$TRANSCRIPT_PATH")"
+ESC_MODEL="$(json_escape "$MODEL_NAME")"
+
+PAYLOAD="{\"sessionId\":\"${ESC_SESSION}\",\"status\":\"${ESC_STATUS}\",\"source\":\"${ESC_SOURCE}\""
+if [[ -n "$ESC_MSG" ]]; then
+  PAYLOAD="${PAYLOAD},\"message\":\"${ESC_MSG}\""
+fi
+if [[ -n "$ESC_TRANSCRIPT" ]]; then
+  PAYLOAD="${PAYLOAD},\"transcriptPath\":\"${ESC_TRANSCRIPT}\""
+fi
+if [[ -n "$ESC_MODEL" ]]; then
+  PAYLOAD="${PAYLOAD},\"modelName\":\"${ESC_MODEL}\""
+fi
+PAYLOAD="${PAYLOAD}}"
+
+curl -sS --max-time 1 -X POST \
+  -H "Content-Type: application/json" \
+  -d "$PAYLOAD" \
+  "http://127.0.0.1:${MISSION_CONTROL_PORT}/event" >/dev/null 2>&1 || true
+
+finish
