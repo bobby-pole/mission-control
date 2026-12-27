@@ -143,7 +143,10 @@ function buildShellEnv(sessionId: string, eventPort: number): Record<string, str
   }
 
   const home = os.homedir()
-  const extraPaths = [`${home}/.local/bin`, '/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin']
+  const extraPaths =
+    process.platform === 'darwin'
+      ? [`${home}/.local/bin`, '/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin']
+      : [`${home}/.local/bin`, '/usr/local/bin', '/usr/local/sbin']
   const currentPath = env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin'
   const pathParts = currentPath.split(':')
   for (const p of extraPaths.reverse()) {
@@ -178,7 +181,8 @@ export class PtyManager {
       this.kill(req.id)
     }
 
-    const shell = process.env.SHELL || '/bin/zsh'
+    const fallbackShell = process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash'
+    const shell = process.env.SHELL || fallbackShell
     const cols = Math.max(20, req.cols || 100)
     const rows = Math.max(5, req.rows || 30)
 

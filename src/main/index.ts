@@ -235,16 +235,27 @@ async function promptCloseOrBackground(): Promise<void> {
 }
 
 function getTrayIcon(): Electron.NativeImage {
-  const candidates = [
-    path.join(app.getAppPath(), 'resources', 'trayTemplate.png'),
-    path.join(process.resourcesPath || '', 'trayTemplate.png'),
-    path.join(__dirname, '../../resources/trayTemplate.png')
+  if (process.platform === 'darwin') {
+    const candidates = [
+      path.join(app.getAppPath(), 'resources', 'trayTemplate.png'),
+      path.join(process.resourcesPath || '', 'trayTemplate.png'),
+      path.join(__dirname, '../../resources/trayTemplate.png')
+    ]
+    const found = candidates.find((p) => fs.existsSync(p))
+    if (!found) return nativeImage.createEmpty()
+    const img = nativeImage.createFromPath(found)
+    img.setTemplateImage(true)
+    return img
+  }
+
+  const iconCandidates = [
+    path.join(app.getAppPath(), 'resources', 'icon.png'),
+    path.join(process.resourcesPath || '', 'icon.png'),
+    path.join(__dirname, '../../resources/icon.png')
   ]
-  const found = candidates.find((p) => fs.existsSync(p))
+  const found = iconCandidates.find((p) => fs.existsSync(p))
   if (!found) return nativeImage.createEmpty()
-  const img = nativeImage.createFromPath(found)
-  img.setTemplateImage(true)
-  return img
+  return nativeImage.createFromPath(found).resize({ width: 22, height: 22 })
 }
 
 function setupTray(): void {

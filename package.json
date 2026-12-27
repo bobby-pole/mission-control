@@ -8,11 +8,12 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "dist:mac": "electron-vite build && electron-builder --mac dir",
+    "dist:linux": "electron-vite build && electron-builder --linux AppImage deb",
     "install:mac": "pnpm run dist:mac && rm -rf '/Applications/Mission Control.app' && cp -R 'dist/mac-arm64/Mission Control.app' '/Applications/Mission Control.app'",
     "preview": "electron-vite preview",
     "setup": "node scripts/setup.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "postinstall": "chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper 2>/dev/null || true"
+    "postinstall": "chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper node_modules/node-pty/prebuilds/linux-*/spawn-helper 2>/dev/null || true"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",
@@ -64,6 +65,15 @@
       "extendInfo": {
         "NSDocumentsFolderUsageDescription": "Mission Control reads your Projects folder to launch terminal and AI agent workspaces."
       }
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "resources/icon.png",
+      "category": "Development",
+      "maintainer": "Mission Control"
     }
   },
   "pnpm": {

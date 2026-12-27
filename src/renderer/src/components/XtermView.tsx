@@ -119,7 +119,7 @@ export function XtermView({
           activate: () => void
         }> = []
         const re =
-          /(?:file:\/\/[^\s"'<>)\]]+|(?:~\/|\/(?:Users|Applications|tmp|var|opt|Library|Volumes)\/)[^\s"'<>)\],]+)/g
+          /(?:file:\/\/[^\s"'<>)\]]+|(?:~\/|\/(?:Users|home|Applications|tmp|var|opt|Library|Volumes|mnt|media|srv|etc)\/)[^\s"'<>)\],]+)/g
         let m: RegExpExecArray | null
         while ((m = re.exec(text)) !== null) {
           const prevChar = m.index > 0 ? text[m.index - 1] : ''

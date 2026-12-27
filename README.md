@@ -9,7 +9,7 @@
                      Multi-Agent Terminal Command Center
 ```
 
-A retro-futuristic macOS desktop terminal workspace for running parallel AI coding agents (`agy`, `claude`, `codex`) and shell sessions (`zsh`) side by side. Built with **Electron**, **Vite**, **React**, **xterm.js**, and **node-pty**.
+A retro-futuristic desktop terminal workspace for **macOS** and **Linux** to run parallel AI coding agents (`agy`, `claude`, `codex`) and shell sessions (`zsh`/`bash`) side by side. Built with **Electron**, **Vite**, **React**, **xterm.js**, and **node-pty**.
 
 ---
 
@@ -57,7 +57,7 @@ When you reopen Mission Control, restored dormant cards display what you were la
 
 ---
 
-## Installation (macOS)
+## Installation (macOS & Linux)
 
 Prerequisites: **Node.js 20+**, **pnpm**, and whichever CLIs you want to use (`agy`, `claude`, `codex`, and optionally `ollama`).
 
@@ -66,20 +66,30 @@ git clone https://github.com/bobby-pole/mission-control.git
 cd mission-control
 pnpm install
 pnpm setup
-pnpm install:mac
 ```
+
+Then package or run for your platform:
+
+- **macOS:** `pnpm install:mac` (builds and copies to `/Applications/Mission Control.app`)
+- **Linux:** `pnpm dist:linux` (builds `AppImage` and `.deb` packages in `dist/`)
 
 ### What `pnpm setup` configures
 
 The interactive CLI installer (`scripts/setup.mjs`) detects installed AI tools and writes your local configuration to both:
 - `mission-control.config.json` (in the repo root, gitignored)
-- `~/.config/mission-control/config.json` (used by the packaged `/Applications/Mission Control.app`)
+- `~/.config/mission-control/config.json` (used by the packaged app)
 
-You can also run in development mode instead of building the `.app`:
+You can also run in development mode instead of packaging:
 
 ```bash
 pnpm dev
 ```
+
+---
+
+## Roadmap
+
+- **Windows support (next milestone):** ConPTY shell integration (`pwsh.exe` / `powershell.exe` / `cmd.exe`), `path.delimiter` & Windows path link detection (`C:\...`), PowerShell/WMI process-tree checks replacing `pgrep`/`ps`, `.ico` icon & NSIS packaging.
 
 ---
 
@@ -117,3 +127,4 @@ Environment variables (`PROJECTS_DIR`, `OBSIDIAN_VAULT_DIR`, `OLLAMA_HOST`) over
 | `pnpm typecheck` | Run TypeScript checks for main & renderer |
 | `pnpm build` | Build production bundles into `out/` |
 | `pnpm install:mac` | Package and install `/Applications/Mission Control.app` |
+| `pnpm dist:linux` | Package Linux `AppImage` and `.deb` bundles into `dist/` |

@@ -127,7 +127,8 @@ async function main() {
     console.log('\nSaved configuration to:')
     console.log(`  - ${LOCAL_CONFIG_PATH} (gitignored)`)
     console.log(`  - ${GLOBAL_CONFIG_PATH} (used by the packaged .app)`)
-    console.log('\nNext step: pnpm dev   or   pnpm install:mac\n')
+    const installHint = process.platform === 'darwin' ? 'pnpm install:mac' : 'pnpm dist:linux'
+    console.log(`\nNext step: pnpm dev   or   ${installHint}\n`)
   } finally {
     rl.close()
   }
