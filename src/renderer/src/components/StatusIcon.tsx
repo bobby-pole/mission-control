@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AgentStatus } from '@shared/types'
+import { useI18n } from '../i18n'
 
 const BRAILLE_FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
 
@@ -43,6 +44,7 @@ export function StatusIcon({
   size = 'sm',
   workingTitle
 }: StatusIconProps): React.JSX.Element {
+  const { t } = useI18n()
   const isWorking =
     !exited &&
     !dormant &&
@@ -62,7 +64,7 @@ export function StatusIcon({
   if (dormant) {
     return (
       <span
-        title="Sesja uśpiona — kliknij Wznów"
+        title={t('status.dormant')}
         className={`${baseClass} ${textSize} opacity-75`}
         style={{ color: 'var(--mc-text-muted)' }}
       >
@@ -74,7 +76,7 @@ export function StatusIcon({
   if (exited) {
     return (
       <span
-        title="Sesja zakończona"
+        title={t('status.exited')}
         className={`${baseClass} ${textSize} opacity-70`}
         style={{ color: 'var(--mc-text-muted)' }}
       >
@@ -86,7 +88,7 @@ export function StatusIcon({
   if (status === 'error') {
     return (
       <span
-        title="Błąd"
+        title={t('status.error')}
         className={`${baseClass} ${textSize}`}
         style={{ color: 'var(--mc-danger)' }}
       >
@@ -98,7 +100,7 @@ export function StatusIcon({
   if (status === 'needs_input') {
     return (
       <span
-        title="Czeka na odpowiedź"
+        title={t('status.needsInput')}
         className={`${baseClass} animate-pulse font-extrabold ${textSize}`}
         style={{ color: 'var(--mc-warn)' }}
       >
@@ -110,7 +112,7 @@ export function StatusIcon({
   if (status === 'done') {
     return (
       <span
-        title="Zakończono — odczytaj lub kliknij terminal"
+        title={t('status.done')}
         className={`${baseClass} font-extrabold ${textSize}`}
         style={{ color: 'var(--mc-accent-2)' }}
       >
@@ -122,7 +124,7 @@ export function StatusIcon({
   if (isWorking) {
     return (
       <span
-        title={workingTitle || 'Agent pracuje'}
+        title={workingTitle || t('status.working')}
         className={`${baseClass} ${textSize}`}
         style={{ color: 'var(--mc-ok)' }}
       >
@@ -134,7 +136,7 @@ export function StatusIcon({
   if (isTyping) {
     return (
       <span
-        title="Piszesz polecenie…"
+        title={t('status.typing')}
         className={`${baseClass} animate-pulse ${textSize}`}
         style={{ color: 'var(--mc-accent)' }}
       >
@@ -145,7 +147,7 @@ export function StatusIcon({
 
   return (
     <span
-      title="Bezczynny / Pauza"
+      title={t('status.idle')}
       className={`${baseClass} tracking-[-0.12em] ${pauseSize}`}
       style={{ color: 'var(--mc-text-muted)' }}
     >

@@ -7,7 +7,7 @@ import type {
   SummarizeSessionRequest,
   SummarizeSessionResult
 } from '../shared/types'
-import { getOllamaHost, getSummaryConfig } from './configService'
+import { getLanguage, getOllamaHost, getSummaryConfig } from './configService'
 import { fetchAgyModels } from './usageService'
 
 const MAX_CONTEXT_CHARS = 4500
@@ -106,6 +106,26 @@ function buildPrompt(
   context: string,
   fromTranscript: boolean
 ): string {
+  const lang = getLanguage()
+  if (lang === 'en') {
+    const sourceLabel = fromTranscript
+      ? `agent conversation transcript (${req.profile})`
+      : `terminal output tail (${req.profile})`
+    return [
+      'You are an assistant creating a very short terminal session summary to display when the app is reopened.',
+      `Working directory: ${req.cwd}`,
+      `Tab title: ${req.title}`,
+      `Source: ${sourceLabel}`,
+      '',
+      'Reply in English with exactly two sections (no markdown, no # headings, no bullet lists):',
+      'SUMMARY: <3-4 short, concrete sentences about what the user worked on and where they stopped>',
+      'NEXT STEP: <1 short sentence with a concrete suggestion on how to continue>',
+      '',
+      '--- CONTEXT ---',
+      context
+    ].join('\n')
+  }
+
   const sourceLabel = fromTranscript
     ? `transkrypt rozmowy z agentem (${req.profile})`
     : `końcówka wyjścia terminala (${req.profile})`
@@ -127,8 +147,10 @@ function buildPrompt(
 
 function parseSummaryResponse(raw: string): { summary: string; nextStep?: string } {
   const cleaned = raw.trim()
-  const sumMatch = cleaned.match(/PODSUMOWANIE:\s*([\s\S]*?)(?:\n\s*NAST[ĘE]PNY\s+KROK:|$)/i)
-  const nextMatch = cleaned.match(/NAST[ĘE]PNY\s+KROK:\s*([\s\S]*)$/i)
+  const sumMatch = cleaned.match(
+    /(?:PODSUMOWANIE|SUMMARY):\s*([\s\S]*?)(?:\n\s*(?:NAST[ĘE]PNY\s+KROK|NEXT\s+STEP):|$)/i
+  )
+  const nextMatch = cleaned.match(/(?:NAST[ĘE]PNY\s+KROK|NEXT\s+STEP):\s*([\s\S]*)$/i)
 
   const summary = (sumMatch ? sumMatch[1] : cleaned).replace(/\s+/g, ' ').trim()
   const nextStep = nextMatch ? nextMatch[1].replace(/\s+/g, ' ').trim() : undefined

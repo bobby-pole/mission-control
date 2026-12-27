@@ -24,6 +24,7 @@ import {
   resetGridToDefault,
   toggleGridCellWalkable
 } from './flightControl/grid'
+import { useI18n } from '../i18n'
 
 export type FlightRoomPlacement = 'hidden' | 'floating' | 'dock' | 'grid'
 
@@ -96,6 +97,7 @@ export function FlightControlRoom({
   onChangePlacement,
   onFocusStation
 }: FlightControlRoomProps): React.JSX.Element {
+  const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const hitboxesRef = useRef<StationHitbox[]>([])
   const engineStateRef = useRef<EngineState>(createEngineState())
@@ -442,7 +444,16 @@ export function FlightControlRoom({
                 color: 'var(--mc-text)'
               }}
             >
-              {hoveredStation.title} — {statusLabelPl(hoveredStation)}
+              {hoveredStation.title} —{' '}
+              {hoveredStation.exited
+                ? t('flightRoom.statusExited')
+                : hoveredStation.status === 'needs_input'
+                  ? t('flightRoom.statusNeedsInput')
+                  : hoveredStation.status === 'error'
+                    ? t('flightRoom.statusError')
+                    : hoveredStation.status === 'working' || hoveredStation.isActiveOutput
+                      ? t('flightRoom.statusWorking')
+                      : t('flightRoom.statusIdle')}
             </span>
           )}
         </div>
@@ -461,7 +472,7 @@ export function FlightControlRoom({
               }}
             >
               <PictureInPicture2 className="h-3 w-3" />
-              <span className="hidden sm:inline">Pływające</span>
+              <span className="hidden sm:inline">{t('flightRoom.float')}</span>
             </button>
           )}
 
@@ -494,7 +505,7 @@ export function FlightControlRoom({
               }}
             >
               <LayoutGrid className="h-3 w-3" />
-              <span className="hidden sm:inline">W siatce</span>
+              <span className="hidden sm:inline">{t('flightRoom.grid')}</span>
             </button>
           ) : (
             <button
@@ -512,14 +523,14 @@ export function FlightControlRoom({
               }}
             >
               <PanelBottom className="h-3 w-3" />
-              <span className="hidden sm:inline">Na dół</span>
+              <span className="hidden sm:inline">{t('flightRoom.dock')}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={() => onChangePlacement('hidden')}
-            title="Ukryj Salę Kontroli"
+            title={t('flightRoom.hide')}
             className="mc-pixel-btn border p-0.5"
             style={{
               backgroundColor: 'var(--mc-surface)',

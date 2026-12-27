@@ -43,6 +43,8 @@ const api: MissionControlApi = {
     ipcRenderer.invoke('terminal:context-menu', sessionId, hasSelection),
   showNotification: (req: ShowNotificationRequest) => ipcRenderer.send('notification:show', req),
   setAlertBadge: (count: number) => ipcRenderer.send('app:set-badge', count),
+  getAppLanguage: () => ipcRenderer.invoke('app:get-language'),
+  setAppLanguage: (lang: 'en' | 'pl') => ipcRenderer.invoke('app:set-language', lang),
   getEventServerPort: () => ipcRenderer.invoke('events:port'),
   listOllamaModels: () => ipcRenderer.invoke('handoff:models'),
   generateHandoff: (req: HandoffGenerateRequest) => ipcRenderer.invoke('handoff:generate', req),

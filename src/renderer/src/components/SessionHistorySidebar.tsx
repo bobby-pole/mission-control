@@ -10,6 +10,7 @@ import {
   Trash2
 } from 'lucide-react'
 import type { HistoricalSession } from '@shared/types'
+import { useI18n } from '../i18n'
 import { formatModelAndEffort } from '../modelUtils'
 import { ContextBadge } from './ContextBadge'
 
@@ -64,6 +65,7 @@ export function SessionHistorySidebar({
   onRenameHistorical,
   onHideHistorical
 }: SessionHistorySidebarProps): React.JSX.Element {
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [sourceFilter, setSourceFilter] = useState<'all' | 'agy' | 'claude'>('all')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -150,14 +152,14 @@ export function SessionHistorySidebar({
       >
         <div className="flex items-center gap-1.5">
           <History className="h-3.5 w-3.5" style={{ color: 'var(--mc-accent)' }} />
-          <span className="text-[11px] font-bold uppercase tracking-wider">Sesje</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider">{t('sidebar.title')}</span>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            title="Odśwież listę sesji"
+            title={t('sidebar.refresh')}
             className="mc-pixel-btn border p-0.5 opacity-85 hover:opacity-100 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--mc-surface)',
@@ -170,7 +172,7 @@ export function SessionHistorySidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            title="Zwiń pasek historii"
+            title={t('sidebar.collapse')}
             className="mc-pixel-btn border p-0.5 opacity-85 hover:opacity-100"
             style={{
               backgroundColor: 'var(--mc-surface)',
@@ -200,7 +202,7 @@ export function SessionHistorySidebar({
           }}
         >
           <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-          <span>Nowa sesja</span>
+          <span>{t('sidebar.newSession')}</span>
           <kbd className="text-[10px] opacity-80">⌘T</kbd>
         </button>
 
@@ -215,7 +217,7 @@ export function SessionHistorySidebar({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Szukaj po temacie..."
+            placeholder={t('sidebar.searchPlaceholder')}
             className="w-full bg-transparent text-[11px] outline-none placeholder:opacity-50"
             style={{ color: 'var(--mc-text)' }}
           />
@@ -332,7 +334,7 @@ export function SessionHistorySidebar({
                             setDraftTitle(item.title)
                             setEditingId(item.id)
                           }}
-                          title="Zmień nazwę sesji w historii"
+                          title={t('sidebar.renameTitle')}
                           className="shrink-0 opacity-0 transition-opacity group-hover:opacity-80 hover:!opacity-100"
                           style={{ color: 'var(--mc-text-muted)' }}
                         >
@@ -346,7 +348,7 @@ export function SessionHistorySidebar({
                             e.stopPropagation()
                             onHideHistorical(item.id)
                           }}
-                          title="Usuń sesję z historii i zamknij jej zakładkę"
+                          title={t('sidebar.deleteTitle')}
                           className="shrink-0 opacity-0 transition-opacity group-hover:opacity-80 hover:text-[var(--mc-danger)] hover:!opacity-100"
                           style={{ color: 'var(--mc-text-muted)' }}
                         >

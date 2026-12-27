@@ -16,6 +16,7 @@ import type {
   OllamaModelInfo
 } from '../shared/types'
 import { getObsidianVaultDir, getOllamaHost, getProjectsDir } from './configService'
+import { getLanguage } from './configService'
 import { fetchAgyModels } from './usageService'
 
 const execFileAsync = promisify(execFile)
@@ -654,40 +655,77 @@ export async function generateHandoff(
   const now = new Date()
   const dateIso = now.toISOString().slice(0, 16).replace('T', ' ')
 
-  const prompt = [
-    'Jesteś starszym inżynierem oprogramowania tworzącym SZCZEGÓŁOWĄ, konkretną notatkę przekazania sesji (Session Handoff) do Obsidiana po polsku.',
-    'Notatka ma pozwolić bez utraty kontekstu wrócić do pracy za kilka dni — NIE skracaj jej do 4 ogólnikowych zdań! Zachowuj konkretne nazwy plików, komponentów, komend, flag, liczb, bugów i uzasadnień decyzji.',
-    '',
-    'Wygeneruj WYŁĄCZNIE treść Markdown z dokładnie tymi 5 nagłówkami (bez YAML frontmatter i bez tekstu przed pierwszym nagłówkiem):',
-    '',
-    '## Cel i kontekst sesji',
-    '- (krótko: nad czym pracowano i jaki problem rozwiązywano)',
-    '',
-    '## Podjęte decyzje i ustalenia',
-    '- (konkretne ustalenia architektoniczne, UX/UI, narzędziowe lub produktowe wraz z krótkim „dlaczego”)',
-    '',
-    '## Zrealizowane zmiany i stan obecny',
-    '- (lista konkretnych zmian: pliki/moduły, rozwiązane błędy, działające funkcje oraz to, co jeszcze jest nieukończone)',
-    '',
-    '## Pomysły, uwagi i otwarte pytania',
-    '- (dodatkowe pomysły, usprawnienia, ryzyka lub kwestie wymagające decyzji; jeśli brak, napisz "- Brak otwartych kwestii")',
-    '',
-    '## Następny konkretny krok',
-    '- (1–3 precyzyjne, wykonalne kroki od których zacząć kolejną sesję)',
-    '',
-    'Zasady:',
-    '- Bazuj PRZEDE WSZYSTKIM na treści rozmowy między [USER] a [AGENT].',
-    '- Stan Git i ostatnie commity traktuj jako kontekst pomocniczy — nie wymyślaj zadań na podstawie samych nazw plików.',
-    '- Używaj konkretów (nazwy plików w `backtickach`, konkretne wartości, komunikaty błędów).',
-    '- Nie zmyślaj faktów spoza kontekstu.',
-    '',
-    `Projekt: ${projectName || req.title}`,
-    `Katalog: ${req.cwd}`,
-    `Stan Git:\n${gitContext}`,
-    '',
-    `Źródło (${sourceType === 'transcript' ? 'transkrypt rozmowy' : 'bufor terminala'}):`,
-    rawContext || '(Brak zapisanej aktywności w terminalu — oprzyj się na stanie Git i tytule sesji.)'
-  ].join('\n')
+  const lang = getLanguage()
+  const isEn = lang === 'en'
+  const prompt = isEn
+    ? [
+        'You are a senior software engineer creating a DETAILED, concrete Session Handoff note in English.',
+        'The note must let the developer resume work days later with zero lost context — DO NOT summarize into 4 vague sentences! Keep exact file paths, component names, commands, flags, numbers, bugs, and rationale.',
+        '',
+        'Output ONLY Markdown with exactly these 5 headings (no YAML frontmatter, no preamble before the first heading):',
+        '',
+        '## Session Goal & Context',
+        '- (briefly: what was worked on and what problem was being solved)',
+        '',
+        '## Decisions & Rationale',
+        '- (concrete architectural, UX/UI, tooling, or product decisions with a short "why")',
+        '',
+        '## Completed Changes & Current State',
+        '- (exact changes: files/modules, fixed bugs, working features, and what remains unfinished)',
+        '',
+        '## Ideas, Notes & Open Questions',
+        '- (extra ideas, improvements, risks, or open decisions; if none, write "- No open questions")',
+        '',
+        '## Next Concrete Step',
+        '- (1–3 precise, actionable steps to start the next session immediately)',
+        '',
+        'Rules:',
+        '- Base the note PRIMARILY on the [USER] / [AGENT] conversation.',
+        '- Treat Git status and recent commits as supporting context only — do not invent tasks solely from filenames.',
+        '- Be specific (filenames in `backticks`, exact values, error messages).',
+        '- Do not fabricate facts outside the provided context.',
+        '',
+        `Project: ${projectName || req.title}`,
+        `Directory: ${req.cwd}`,
+        `Git Status:\n${gitContext}`,
+        '',
+        `Source (${sourceType === 'transcript' ? 'conversation transcript' : 'terminal buffer'}):`,
+        rawContext || '(No recorded terminal activity — rely on Git status and session title.)'
+      ].join('\n')
+    : [
+        'Jesteś starszym inżynierem oprogramowania tworzącym SZCZEGÓŁOWĄ, konkretną notatkę przekazania sesji (Session Handoff) do Obsidiana po polsku.',
+        'Notatka ma pozwolić bez utraty kontekstu wrócić do pracy za kilka dni — NIE skracaj jej do 4 ogólnikowych zdań! Zachowuj konkretne nazwy plików, komponentów, komend, flag, liczb, bugów i uzasadnień decyzji.',
+        '',
+        'Wygeneruj WYŁĄCZNIE treść Markdown z dokładnie tymi 5 nagłówkami (bez YAML frontmatter i bez tekstu przed pierwszym nagłówkiem):',
+        '',
+        '## Cel i kontekst sesji',
+        '- (krótko: nad czym pracowano i jaki problem rozwiązywano)',
+        '',
+        '## Podjęte decyzje i ustalenia',
+        '- (konkretne ustalenia architektoniczne, UX/UI, narzędziowe lub produktowe wraz z krótkim „dlaczego”)',
+        '',
+        '## Zrealizowane zmiany i stan obecny',
+        '- (lista konkretnych zmian: pliki/moduły, rozwiązane błędy, działające funkcje oraz to, co jeszcze jest nieukończone)',
+        '',
+        '## Pomysły, uwagi i otwarte pytania',
+        '- (dodatkowe pomysły, usprawnienia, ryzyka lub kwestie wymagające decyzji; jeśli brak, napisz "- Brak otwartych kwestii")',
+        '',
+        '## Następny konkretny krok',
+        '- (1–3 precyzyjne, wykonalne kroki od których zacząć kolejną sesję)',
+        '',
+        'Zasady:',
+        '- Bazuj PRZEDE WSZYSTKIM na treści rozmowy między [USER] a [AGENT].',
+        '- Stan Git i ostatnie commity traktuj jako kontekst pomocniczy — nie wymyślaj zadań na podstawie samych nazw plików.',
+        '- Używaj konkretów (nazwy plików w `backtickach`, konkretne wartości, komunikaty błędów).',
+        '- Nie zmyślaj faktów spoza kontekstu.',
+        '',
+        `Projekt: ${projectName || req.title}`,
+        `Katalog: ${req.cwd}`,
+        `Stan Git:\n${gitContext}`,
+        '',
+        `Źródło (${sourceType === 'transcript' ? 'transkrypt rozmowy' : 'bufor terminala'}):`,
+        rawContext || '(Brak zapisanej aktywności w terminalu — oprzyj się na stanie Git i tytule sesji.)'
+      ].join('\n')
 
   try {
     const body = await callSelectedModel(
@@ -758,39 +796,72 @@ export async function refineHandoff(
 
   const { frontmatter, body } = splitFrontmatter(req.currentMarkdown)
 
+  const lang = getLanguage()
+  const isEn = lang === 'en'
   const recentChat = req.messages
     .slice(-8)
-    .map((m) => `${m.role === 'user' ? 'UŻYTKOWNIK' : 'ASYSTENT'}: ${m.content}`)
+    .map((m) =>
+      `${m.role === 'user' ? (isEn ? 'USER' : 'UŻYTKOWNIK') : isEn ? 'ASSISTANT' : 'ASYSTENT'}: ${m.content}`
+    )
     .join('\n')
 
-  const prompt = [
-    'Jesteś asystentem inżynierskim pomagającym użytkownikowi dopracować notatkę Session Handoff po polsku.',
-    'Masz dostęp do:',
-    '1. Aktualnej treści notatki Markdown,',
-    '2. Oryginalnego kontekstu sesji (transkryptu/bufora), z którego możesz wyciągać brakujące szczegóły,',
-    '3. Dotychczasowej dyskusji z użytkownikiem oraz jego nowego polecenia/pytania.',
-    '',
-    'Zasady odpowiedzi:',
-    '- Jeśli użytkownik prosi o dopisanie, rozbudowanie, skrócenie lub poprawę notatki, ZAKTUALIZUJ całą treść notatki (bez YAML frontmatter — tylko od nagłówka `# Handoff...` w dół) zachowując wszystkie dotychczasowe ważne ustalenia.',
-    '- Jeśli użytkownik tylko zadaje pytanie doprecyzowujące o to, co było w sesji (bez prośby o edycję notatki), odpowiedz zwięźle i NIE dołączaj bloku aktualizacji.',
-    '- Zawsze odpowiedz w DOKŁADNIE tym formacie:',
-    '',
-    '<<<REPLY>>>',
-    '(krótka, konkretna odpowiedź dla użytkownika po polsku — co zmieniłeś lub odpowiedź na pytanie)',
-    '<<<END_REPLY>>>',
-    '<<<UPDATED_MARKDOWN>>>',
-    '(opcjonalnie: pełna zaktualizowana treść notatki Markdown bez YAML frontmatter, jeśli notatka została zmieniona)',
-    '<<<END_MARKDOWN>>>',
-    '',
-    '=== AKTUALNA NOTATKA (bez frontmatter) ===',
-    body.trim() || '(Notatka jest jeszcze pusta)',
-    '',
-    '=== KONTEKST ORYGINALNEJ SESJI ===',
-    rawContext || '(Brak transkryptu)',
-    '',
-    recentChat ? `=== HISTORIA CZATU Z NOTATKĄ ===\n${recentChat}\n` : '',
-    `=== NOWE POLECENIE UŻYTKOWNIKA ===\n${req.instruction}`
-  ].join('\n')
+  const prompt = isEn
+    ? [
+        'You are an engineering assistant helping the user refine a Session Handoff note in English.',
+        'You have access to:',
+        '1. The current Markdown note,',
+        '2. The original session context (transcript/buffer) to recover missing details,',
+        '3. Prior chat messages and the new user instruction/question.',
+        '',
+        'Rules:',
+        '- If the user asks to add, expand, shorten, or fix the note, UPDATE the entire note body (no YAML frontmatter — start from `# Handoff...`) keeping all important existing details.',
+        '- If the user only asks a clarifying question about what happened in the session (no edit requested), reply concisely and omit the updated markdown block.',
+        '- Always reply in EXACTLY this format:',
+        '',
+        '<<<REPLY>>>',
+        '(short, concrete reply in English — what you changed or the answer)',
+        '<<<END_REPLY>>>',
+        '<<<UPDATED_MARKDOWN>>>',
+        '(optional: full updated Markdown note without YAML frontmatter, if modified)',
+        '<<<END_MARKDOWN>>>',
+        '',
+        '=== CURRENT NOTE (without frontmatter) ===',
+        body.trim() || '(Note is still empty)',
+        '',
+        '=== ORIGINAL SESSION CONTEXT ===',
+        rawContext || '(No transcript)',
+        '',
+        recentChat ? `=== NOTE CHAT HISTORY ===\n${recentChat}\n` : '',
+        `=== NEW USER INSTRUCTION ===\n${req.instruction}`
+      ].join('\n')
+    : [
+        'Jesteś asystentem inżynierskim pomagającym użytkownikowi dopracować notatkę Session Handoff po polsku.',
+        'Masz dostęp do:',
+        '1. Aktualnej treści notatki Markdown,',
+        '2. Oryginalnego kontekstu sesji (transkryptu/bufora), z którego możesz wyciągać brakujące szczegóły,',
+        '3. Dotychczasowej dyskusji z użytkownikiem oraz jego nowego polecenia/pytania.',
+        '',
+        'Zasady odpowiedzi:',
+        '- Jeśli użytkownik prosi o dopisanie, rozbudowanie, skrócenie lub poprawę notatki, ZAKTUALIZUJ całą treść notatki (bez YAML frontmatter — tylko od nagłówka `# Handoff...` w dół) zachowując wszystkie dotychczasowe ważne ustalenia.',
+        '- Jeśli użytkownik tylko zadaje pytanie doprecyzowujące o to, co było w sesji (bez prośby o edycję notatki), odpowiedz zwięźle i NIE dołączaj bloku aktualizacji.',
+        '- Zawsze odpowiedz w DOKŁADNIE tym formacie:',
+        '',
+        '<<<REPLY>>>',
+        '(krótka, konkretna odpowiedź dla użytkownika po polsku — co zmieniłeś lub odpowiedź na pytanie)',
+        '<<<END_REPLY>>>',
+        '<<<UPDATED_MARKDOWN>>>',
+        '(opcjonalnie: pełna zaktualizowana treść notatki Markdown bez YAML frontmatter, jeśli notatka została zmieniona)',
+        '<<<END_MARKDOWN>>>',
+        '',
+        '=== AKTUALNA NOTATKA (bez frontmatter) ===',
+        body.trim() || '(Notatka jest jeszcze pusta)',
+        '',
+        '=== KONTEKST ORYGINALNEJ SESJI ===',
+        rawContext || '(Brak transkryptu)',
+        '',
+        recentChat ? `=== HISTORIA CZATU Z NOTATKĄ ===\n${recentChat}\n` : '',
+        `=== NOWE POLECENIE UŻYTKOWNIKA ===\n${req.instruction}`
+      ].join('\n')
 
   try {
     const rawResponse = await callSelectedModel(

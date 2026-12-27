@@ -15,6 +15,8 @@ import {
   UI_FONT_MAP,
   type AppearanceSettings
 } from './appearance'
+import { I18nProvider } from './i18n'
+import { translate } from '@shared/i18n'
 import bgApolloEarth from './assets/bg-apollo-earth.jpg'
 import bgLunarLight from './assets/bg-lunar-light.jpg'
 import { AppearanceModal } from './components/AppearanceModal'
@@ -253,6 +255,25 @@ export function App(): React.JSX.Element {
       setCustomBackgrounds(items)
     })
 
+    // Sync initial language from config file if renderer has no saved preference yet
+    void window.missionControl.getAppLanguage().then((cfgLang) => {
+      setAppearance((prev) => {
+        try {
+          const raw = localStorage.getItem('mission-control:appearance-v1')
+          if (raw) {
+            const parsed = JSON.parse(raw) as { language?: string }
+            if (parsed.language === 'en' || parsed.language === 'pl') return prev
+          }
+        } catch {
+          // ignore
+        }
+        if (prev.language === cfgLang) return prev
+        const next = { ...prev, language: cfgLang }
+        saveAppearance(next)
+        return next
+      })
+    })
+
     void window.missionControl.getDefaultAgyModel().then((model) => {
       setDefaultAgyModel(model)
       if (model) {
@@ -486,7 +507,12 @@ export function App(): React.JSX.Element {
   }, [remoteBusy, remoteStatus.running])
 
   const updateAppearance = useCallback((next: AppearanceSettings) => {
-    setAppearance(next)
+    setAppearance((prev) => {
+      if (prev.language !== next.language) {
+        void window.missionControl.setAppLanguage(next.language)
+      }
+      return next
+    })
     saveAppearance(next)
   }, [])
 
@@ -2081,6 +2107,7 @@ export function App(): React.JSX.Element {
     focusedId || gridItemCount <= 1 ? 'grid-cols-1' : 'grid-cols-2'
 
   return (
+    <I18nProvider language={appearance.language}>
     <div
       data-theme={appearance.appTheme}
       data-term-palette={appearance.terminalPalette}
@@ -2432,27 +2459,27 @@ export function App(): React.JSX.Element {
               }}
             >
               <Trash2 className="h-3.5 w-3.5" style={{ color: 'var(--mc-danger)' }} />
-              <span>Usuwanie z historii</span>
+              <span>{translate(appearance.language, 'confirmHideHistory.header')}</span>
             </div>
 
             <div className="space-y-2 p-4">
               <h3 className="text-xs font-bold">
-                Usunąć sesję z listy historii w Mission Control?
+                {translate(appearance.language, 'confirmHideHistory.title')}
               </h3>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--mc-text-muted)' }}>
-                Sesja{' '}
+                {translate(appearance.language, 'confirmHideHistory.bodyPrefix')}{' '}
                 <span className="font-bold" style={{ color: 'var(--mc-text)' }}>
                   {pendingHideHistory.title}
                 </span>{' '}
-                zostanie usunięta tylko z widoku historii. Jej pliki i transkrypt{' '}
+                {translate(appearance.language, 'confirmHideHistory.bodyMiddle')}{' '}
                 <span className="font-bold" style={{ color: 'var(--mc-text)' }}>
-                  pozostają bezpiecznie na dysku
+                  {translate(appearance.language, 'confirmHideHistory.bodySafe')}
                 </span>
                 .
               </p>
               {pendingHideHistory.hasOpenTab && (
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--mc-warn)' }}>
-                  Powiązana otwarta zakładka terminala zostanie automatycznie zamknięta.
+                  {translate(appearance.language, 'confirmHideHistory.openTabWarning')}
                 </p>
               )}
             </div>
@@ -2471,7 +2498,7 @@ export function App(): React.JSX.Element {
                   color: 'var(--mc-text)'
                 }}
               >
-                Anuluj
+                {translate(appearance.language, 'common.cancel')}
               </button>
               <button
                 type="button"
@@ -2484,7 +2511,7 @@ export function App(): React.JSX.Element {
                   color: '#ffffff'
                 }}
               >
-                Usuń z historii
+                {translate(appearance.language, 'confirmHideHistory.confirm')}
               </button>
             </div>
           </div>
@@ -2667,10 +2694,10 @@ export function App(): React.JSX.Element {
               }
             >
               {toast.status === 'needs_input'
-                ? 'Czeka na decyzję'
+                ? translate(appearance.language, 'terminal.waitingDecision')
                 : toast.status === 'error'
-                  ? 'Błąd'
-                  : 'Gotowe'}
+                  ? translate(appearance.language, 'terminal.error')
+                  : translate(appearance.language, 'terminal.done')}
             </span>
           </span>
           {toast.message && (
@@ -2679,5 +2706,6 @@ export function App(): React.JSX.Element {
         </button>
       )}
     </div>
+    </I18nProvider>
   )
 }

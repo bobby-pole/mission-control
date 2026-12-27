@@ -3,6 +3,7 @@ import { GitBranch, Pencil, Play, Plus, Sparkles, X } from 'lucide-react'
 import { PROFILE_META } from '../theme'
 import { StatusIcon } from './StatusIcon'
 import type { TerminalSession } from './TerminalCard'
+import { useI18n } from '../i18n'
 
 interface IdeTabsBarProps {
   sessions: TerminalSession[]
@@ -27,6 +28,7 @@ export function IdeTabsBar({
   compactingSessionId,
   onNewTerminal
 }: IdeTabsBarProps): React.JSX.Element {
+  const { t } = useI18n()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draftTitle, setDraftTitle] = useState('')
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -185,7 +187,7 @@ export function IdeTabsBar({
                   }}
                 >
                   <Play className="h-2.5 w-2.5" />
-                  <span>Wznów</span>
+                  <span>{t('tabs.resume')}</span>
                 </button>
                 <button
                   type="button"
@@ -207,7 +209,7 @@ export function IdeTabsBar({
                       compactingSessionId === session.id ? 'animate-spin' : ''
                     ].join(' ')}
                   />
-                  <span>Compact</span>
+                  <span>{t('tabs.compact')}</span>
                 </button>
               </>
             )}
@@ -218,7 +220,7 @@ export function IdeTabsBar({
                 e.stopPropagation()
                 onClose(session.id)
               }}
-              title="Zamknij sesję"
+              title={t('tabs.closeTab')}
               className="shrink-0 opacity-60 transition-opacity hover:text-[var(--mc-danger)] hover:opacity-100"
             >
               <X className="h-3 w-3" />

@@ -1,3 +1,5 @@
+import type { AppLanguage } from '@shared/i18n'
+
 export type AppThemeId = 'apollo-dark' | 'lunar-light' | 'tokyo-night'
 export type TerminalPaletteId = 'auto' | 'matrix' | 'fallout' | 'tokyo-night'
 export type BackgroundChoice = 'theme-default' | 'builtin-apollo' | 'builtin-lunar' | 'none' | string
@@ -24,6 +26,7 @@ export type TerminalFontId =
   | 'courier'
 
 export interface AppearanceSettings {
+  language: AppLanguage
   appTheme: AppThemeId
   terminalPalette: TerminalPaletteId
   background: BackgroundChoice
@@ -103,6 +106,7 @@ export const APPEARANCE_PRESETS: AppearancePreset[] = [
 ]
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
+  language: 'en',
   appTheme: 'apollo-dark',
   terminalPalette: 'auto',
   background: 'theme-default',
@@ -233,6 +237,10 @@ export function loadAppearance(): AppearanceSettings {
             : 'off'
           : DEFAULT_APPEARANCE.crtMode
     return {
+      language:
+        parsed.language === 'pl' || parsed.language === 'en'
+          ? parsed.language
+          : DEFAULT_APPEARANCE.language,
       appTheme:
         parsed.appTheme === 'apollo-dark' ||
         parsed.appTheme === 'lunar-light' ||

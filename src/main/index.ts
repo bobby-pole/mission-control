@@ -31,7 +31,8 @@ import {
   saveHandoff
 } from './handoffService'
 import { PtyManager } from './ptyManager'
-import { getProjectsDir } from './configService'
+import { translate, type AppLanguage } from '../shared/i18n'
+import { getLanguage, getProjectsDir, setLanguage } from './configService'
 import { listHistoricalSessions } from './sessionHistoryService'
 import { summarizeSession } from './sessionSummaryService'
 import {
@@ -213,15 +214,19 @@ async function promptCloseOrBackground(): Promise<void> {
 
   isCloseDialogOpen = true
   try {
+    const lang = getLanguage()
     const { response } = await dialog.showMessageBox(mainWindow, {
       type: 'question',
-      buttons: ['Działaj w tle', 'Zamknij aplikację', 'Anuluj'],
+      buttons: [
+        translate(lang, 'main.btnBackground'),
+        translate(lang, 'main.btnQuit'),
+        translate(lang, 'common.cancel')
+      ],
       defaultId: 0,
       cancelId: 2,
-      title: 'Zamykanie Mission Control',
-      message: 'Czy chcesz zamknąć Mission Control, czy zostawić je w tle?',
-      detail:
-        'W tle wszystkie terminale, agenci i powiadomienia macOS będą dalej działać. Kliknięcie powiadomienia, ikony w Docku lub na pasku menu przywróci okno.'
+      title: translate(lang, 'main.closeDialogTitle'),
+      message: translate(lang, 'main.closeDialogMessage'),
+      detail: translate(lang, 'main.closeDialogDetail')
     })
 
     if (response === 0) {
@@ -613,6 +618,12 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('backgrounds:delete', (_event, id: string) => {
     deleteCustomBackground(id)
+  })
+
+  ipcMain.handle('app:get-language', () => getLanguage())
+
+  ipcMain.handle('app:set-language', (_event, lang: AppLanguage) => {
+    return setLanguage(lang)
   })
 
   ipcMain.handle('usage:quota', () => fetchUsageQuota())

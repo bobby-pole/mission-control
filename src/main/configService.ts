@@ -2,7 +2,10 @@ import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
 
+import { normalizeLanguage, type AppLanguage } from '../shared/i18n'
+
 export interface MissionControlConfig {
+  language: AppLanguage
   projectsDir: string
   obsidianVaultDir: string
   ollamaHost: string
@@ -18,6 +21,7 @@ export interface MissionControlConfig {
 }
 
 const DEFAULT_CONFIG: MissionControlConfig = {
+  language: 'en',
   projectsDir: path.join(os.homedir(), 'Documents', 'Projects'),
   obsidianVaultDir: '',
   ollamaHost: 'http://127.0.0.1:11434',
@@ -103,7 +107,10 @@ export function loadConfig(forceReload = false): MissionControlConfig {
         : DEFAULT_CONFIG.summary.timeoutMs
   }
 
+  const language = normalizeLanguage(raw.language)
+
   cachedConfig = {
+    language,
     projectsDir,
     obsidianVaultDir,
     ollamaHost,
@@ -111,6 +118,46 @@ export function loadConfig(forceReload = false): MissionControlConfig {
     summary
   }
   return cachedConfig
+}
+
+export function getLanguage(): AppLanguage {
+  return loadConfig().language
+}
+
+export function setLanguage(lang: AppLanguage): AppLanguage {
+  const normalized = normalizeLanguage(lang)
+  const current = loadConfig()
+  cachedConfig = { ...current, language: normalized }
+
+  const globalDir = path.join(os.homedir(), '.config', 'mission-control')
+  const globalPath = path.join(globalDir, 'config.json')
+  try {
+    let diskObj: Record<string, unknown> = {}
+    if (fs.existsSync(globalPath)) {
+      diskObj = (JSON.parse(fs.readFileSync(globalPath, 'utf8')) as Record<string, unknown>) || {}
+    } else {
+      diskObj = { ...cachedConfig }
+    }
+    diskObj.language = normalized
+    fs.mkdirSync(globalDir, { recursive: true })
+    fs.writeFileSync(globalPath, `${JSON.stringify(diskObj, null, 2)}\n`, 'utf8')
+  } catch {
+    // Ignore disk persistence errors
+  }
+
+  const localPath = path.join(process.cwd(), 'mission-control.config.json')
+  if (fs.existsSync(localPath)) {
+    try {
+      const localObj =
+        (JSON.parse(fs.readFileSync(localPath, 'utf8')) as Record<string, unknown>) || {}
+      localObj.language = normalized
+      fs.writeFileSync(localPath, `${JSON.stringify(localObj, null, 2)}\n`, 'utf8')
+    } catch {
+      // Ignore local config errors
+    }
+  }
+
+  return normalized
 }
 
 export function getProjectsDir(): string {

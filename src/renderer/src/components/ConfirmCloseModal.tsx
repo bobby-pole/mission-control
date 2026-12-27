@@ -1,4 +1,5 @@
 import { AlertTriangle, FileText } from 'lucide-react'
+import { useI18n } from '../i18n'
 
 interface ConfirmCloseModalProps {
   title: string | null
@@ -13,6 +14,7 @@ export function ConfirmCloseModal({
   onHandoffAndClose,
   onConfirm
 }: ConfirmCloseModalProps): React.JSX.Element | null {
+  const { t } = useI18n()
   if (!title) return null
 
   return (
@@ -39,15 +41,17 @@ export function ConfirmCloseModal({
           }}
         >
           <AlertTriangle className="h-3.5 w-3.5" style={{ color: 'var(--mc-warn)' }} />
-          <span>Potwierdzenie zamknięcia</span>
+          <span>{t('confirmClose.header')}</span>
         </div>
 
         <div className="p-4">
-          <h3 className="text-xs font-bold">Zamknąć aktywny terminal?</h3>
+          <h3 className="text-xs font-bold">{t('confirmClose.title')}</h3>
           <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--mc-text-muted)' }}>
-            W oknie <span className="font-bold" style={{ color: 'var(--mc-text)' }}>{title}</span> nadal działa
-            aktywny proces (np. agent, serwer lub SSH). Możesz najpierw zapisać notatkę Handoff do
-            Obsidiana.
+            {t('confirmClose.bodyPrefix')}{' '}
+            <span className="font-bold" style={{ color: 'var(--mc-text)' }}>
+              {title}
+            </span>{' '}
+            {t('confirmClose.bodySuffix')}
           </p>
         </div>
 
@@ -65,7 +69,7 @@ export function ConfirmCloseModal({
               color: 'var(--mc-text)'
             }}
           >
-            Zostaw otwarty
+            {t('confirmClose.keepOpen')}
           </button>
           <button
             type="button"
@@ -78,7 +82,7 @@ export function ConfirmCloseModal({
             }}
           >
             <FileText className="h-3.5 w-3.5" />
-            <span>Handoff i zamknij</span>
+            <span>{t('confirmClose.handoffAndClose')}</span>
           </button>
           <button
             type="button"
@@ -91,7 +95,7 @@ export function ConfirmCloseModal({
               color: '#ffffff'
             }}
           >
-            Zamknij
+            {t('confirmClose.close')}
           </button>
         </div>
       </div>

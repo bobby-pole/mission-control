@@ -66,6 +66,14 @@ async function main() {
 
   const rl = readline.createInterface({ input, output })
   try {
+    const defaultLang = existing.language === 'pl' ? 'pl' : 'en'
+    const langAns = (
+      await rl.question(`Default language (en/pl) [${defaultLang}]: `)
+    )
+      .trim()
+      .toLowerCase()
+    const language = langAns === 'pl' ? 'pl' : langAns === 'en' ? 'en' : defaultLang
+
     const defaultProjects = existing.projectsDir || '~/Documents/Projects'
     const projectsDir =
       (await rl.question(`Projects directory [${defaultProjects}]: `)).trim() || defaultProjects
@@ -105,6 +113,7 @@ async function main() {
       : defaultTimeout
 
     const config = {
+      language,
       projectsDir,
       obsidianVaultDir,
       ollamaHost,

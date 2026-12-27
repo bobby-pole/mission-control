@@ -1,6 +1,7 @@
 import {
   BookmarkPlus,
   Columns2,
+  Globe,
   ImagePlus,
   LayoutGrid,
   Monitor,
@@ -14,6 +15,7 @@ import {
   X
 } from 'lucide-react'
 import type { CustomBackgroundItem } from '@shared/types'
+import { useI18n } from '../i18n'
 import type { WorkspacePreset } from '../presets'
 import type { FlightRoomPlacement } from './FlightControlRoom'
 import type { WorkspaceLayoutMode } from './TopBar'
@@ -126,6 +128,7 @@ export function AppearanceModal({
   onDeleteBackground,
   onClose
 }: AppearanceModalProps): React.JSX.Element | null {
+  const { t } = useI18n()
   if (!isOpen) return null
 
   const update = (patch: Partial<AppearanceSettings>): void => {
@@ -159,7 +162,7 @@ export function AppearanceModal({
           <div className="flex items-center gap-2">
             <Settings className="h-3.5 w-3.5" />
             <h2 className="text-xs font-bold uppercase tracking-wider">
-              Ustawienia • Układ, Sala Kontroli, Wygląd i Dźwięki
+              {t('appearance.title')}
             </h2>
           </div>
           <button
@@ -178,6 +181,47 @@ export function AppearanceModal({
 
         {/* Body */}
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
+          {/* Language switcher (EN / PL) */}
+          <section
+            className="mc-pixel-btn flex flex-wrap items-center justify-between gap-3 border-2 p-2.5"
+            style={{ borderColor: 'var(--mc-border)', backgroundColor: 'var(--mc-chrome)' }}
+          >
+            <div className="flex items-center gap-2">
+              <Globe className="h-4 w-4" style={{ color: 'var(--mc-accent)' }} />
+              <div>
+                <div className="text-xs font-bold">{t('appearance.language')}</div>
+                <div className="text-[10px]" style={{ color: 'var(--mc-text-muted)' }}>
+                  {t('appearance.languageDesc')}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  { id: 'en', label: 'EN · English' },
+                  { id: 'pl', label: 'PL · Polski' }
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => update({ language: opt.id })}
+                  className="mc-pixel-btn border px-2.5 py-1 text-[11px] font-bold"
+                  style={{
+                    borderColor:
+                      settings.language === opt.id ? 'var(--mc-accent)' : 'var(--mc-border-strong)',
+                    backgroundColor:
+                      settings.language === opt.id ? 'var(--mc-accent)' : 'var(--mc-surface)',
+                    color:
+                      settings.language === opt.id ? 'var(--mc-accent-fg)' : 'var(--mc-text)'
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
           {/* 0. Workspace Layout, Flight Control Room & Presets */}
           <section className="flex flex-col gap-3">
             <div

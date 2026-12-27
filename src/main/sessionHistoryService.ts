@@ -156,7 +156,10 @@ function detectProjectFromAgyTranscript(
 const INTERNAL_SESSION_PROMPT_PATTERNS: RegExp[] = [
   /^jesteś asystentem tworzącym bardzo krótkie podsumowanie/i,
   /^jesteś starszym inżynierem oprogramowania tworzącym/i,
-  /^jesteś asystentem inżynierskim (?:tworzącym zwięzłą notatkę|pomagającym użytkownikowi dopracować)/i
+  /^jesteś asystentem inżynierskim (?:tworzącym zwięzłą notatkę|pomagającym użytkownikowi dopracować)/i,
+  /^you are an assistant creating a very short terminal session summary/i,
+  /^you are a senior software engineer creating a detailed/i,
+  /^you are an engineering assistant helping the user refine a session handoff/i
 ]
 
 function isInternalHelperText(text: string): boolean {

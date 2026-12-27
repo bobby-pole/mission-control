@@ -281,6 +281,8 @@ export interface MissionControlApi {
   ) => Promise<'copy' | 'paste' | 'clear' | null>
   showNotification: (req: ShowNotificationRequest) => void
   setAlertBadge: (count: number) => void
+  getAppLanguage: () => Promise<'en' | 'pl'>
+  setAppLanguage: (lang: 'en' | 'pl') => Promise<'en' | 'pl'>
   getEventServerPort: () => Promise<number>
   listOllamaModels: () => Promise<{ models: OllamaModelInfo[]; defaultModel: string | null; error?: string }>
   generateHandoff: (req: HandoffGenerateRequest) => Promise<HandoffGenerateResult>
