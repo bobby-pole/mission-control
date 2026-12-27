@@ -278,6 +278,62 @@ function getAppIconPath(): string | undefined {
   return candidates.find((p) => fs.existsSync(p))
 }
 
+async function openTargetInOs(rawTarget: string): Promise<void> {
+  const target = rawTarget.trim()
+  if (!target) return
+
+  // Web links -> open in user's running/default browser
+  if (/^https?:\/\//i.test(target)) {
+    await shell.openExternal(target)
+    return
+  }
+
+  let localPath: string | null = null
+
+  if (/^file:\/\//i.test(target)) {
+    try {
+      const parsed = new URL(target)
+      localPath = decodeURIComponent(parsed.pathname)
+    } catch {
+      return
+    }
+  } else if (target.startsWith('~/')) {
+    localPath = path.join(os.homedir(), target.slice(2))
+  } else if (target.startsWith('/')) {
+    localPath = target
+  }
+
+  if (!localPath) return
+
+  // Strip optional line/column suffixes or hash anchors (e.g. file.ts:42:10, file.md#L10-L20)
+  localPath = localPath.replace(/#.*$/, '').replace(/:\d+(?::\d+)?$/, '')
+  if (!localPath) return
+
+  if (fs.existsSync(localPath)) {
+    try {
+      const stat = fs.statSync(localPath)
+      if (stat.isDirectory()) {
+        await shell.openPath(localPath)
+      } else {
+        // Reveal file selected inside Finder in its parent directory
+        shell.showItemInFolder(localPath)
+      }
+      return
+    } catch {
+      // Fall through to parent directory fallback
+    }
+  }
+
+  // If target file doesn't exist, open the nearest existing parent directory in Finder
+  let dir = path.dirname(localPath)
+  while (dir && dir !== path.dirname(dir) && !fs.existsSync(dir)) {
+    dir = path.dirname(dir)
+  }
+  if (dir && fs.existsSync(dir)) {
+    await shell.openPath(dir)
+  }
+}
+
 function createWindow(): void {
   const { x, y, width, height } = screen.getPrimaryDisplay().workArea
   const iconPath = getAppIconPath()
@@ -300,6 +356,11 @@ function createWindow(): void {
       sandbox: false,
       backgroundThrottling: false
     }
+  })
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    void openTargetInOs(url)
+    return { action: 'deny' }
   })
 
   mainWindow.on('ready-to-show', () => {
@@ -428,24 +489,7 @@ app.whenReady().then(async () => {
   })
 
   ipcMain.handle('shell:openExternal', async (_event, url: string) => {
-    if (/^https?:\/\//i.test(url)) {
-      await shell.openExternal(url)
-      return
-    }
-    if (/^file:\/\//i.test(url)) {
-      try {
-        const filePath = decodeURIComponent(new URL(url).pathname)
-        if (filePath && fs.existsSync(filePath)) {
-          await shell.openPath(filePath)
-        }
-      } catch {
-        // Ignore malformed file URLs
-      }
-      return
-    }
-    if (url.startsWith('/') && fs.existsSync(url)) {
-      await shell.openPath(url)
-    }
+    await openTargetInOs(url)
   })
 
   ipcMain.handle('clipboard:read', () => clipboard.readText())

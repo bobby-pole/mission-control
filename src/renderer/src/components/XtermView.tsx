@@ -87,7 +87,12 @@ export function XtermView({
       cursorStyle: 'block',
       scrollback: 10000,
       allowProposedApi: true,
-      macOptionIsMeta: false
+      macOptionIsMeta: false,
+      linkHandler: {
+        activate(_event, uri) {
+          void window.missionControl.openExternal(uri)
+        }
+      }
     })
 
     const fitAddon = new FitAddon()
@@ -99,7 +104,7 @@ export function XtermView({
     term.loadAddon(webLinksAddon)
     term.open(container)
 
-    // Also make file:// URLs and absolute /Users/... paths clickable in the terminal (like Ghostty)
+    // Make file:// URLs, absolute paths, and ~/ paths clickable (opens folder/file in Finder)
     const fileLinkDisposable = term.registerLinkProvider({
       provideLinks(bufferLineNumber, callback) {
         const line = term.buffer.active.getLine(bufferLineNumber - 1)
@@ -113,9 +118,15 @@ export function XtermView({
           text: string
           activate: () => void
         }> = []
-        const re = /(?:file:\/\/[^\s"'<>)\]]+|\/(?:Users|Applications|tmp|var|opt)\/[^\s"'<>)\]:,]+)/g
+        const re =
+          /(?:file:\/\/[^\s"'<>)\]]+|(?:~\/|\/(?:Users|Applications|tmp|var|opt|Library|Volumes)\/)[^\s"'<>)\],]+)/g
         let m: RegExpExecArray | null
         while ((m = re.exec(text)) !== null) {
+          const prevChar = m.index > 0 ? text[m.index - 1] : ''
+          // Avoid matching path segments inside http(s):// URLs
+          if (!m[0].startsWith('file://') && /[A-Za-z0-9:/._-]/.test(prevChar) && prevChar !== '(' && prevChar !== '[') {
+            continue
+          }
           const matched = m[0].replace(/[.,;!?]+$/, '')
           const startX = m.index + 1
           const endX = m.index + matched.length
